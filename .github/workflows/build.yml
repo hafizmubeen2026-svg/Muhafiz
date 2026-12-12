@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -62,9 +65,19 @@ jobs:
             echo "::error::$line"
           done
 
-      - name: Upload APK
+      - name: Rename APK
+        run: cp Muhafiz/app/build/outputs/apk/debug/app-debug.apk Muhafiz.apk
+
+      - name: Upload APK (Artifacts)
         uses: actions/upload-artifact@v6
         with:
           name: Muhafiz-APK
-          path: Muhafiz/app/build/outputs/apk/debug/app-debug.apk
+          path: Muhafiz.apk
           if-no-files-found: error
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Muhafiz APK #${{ github.run_number }}
+          files: Muhafiz.apk
